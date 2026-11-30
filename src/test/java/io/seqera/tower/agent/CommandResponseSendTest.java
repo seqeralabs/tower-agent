@@ -17,9 +17,9 @@
 package io.seqera.tower.agent;
 
 import io.micronaut.http.HttpRequest;
-import io.micronaut.rxjava2.http.client.websockets.RxWebSocketClient;
 import io.micronaut.runtime.server.EmbeddedServer;
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
+import io.micronaut.websocket.WebSocketClient;
 import io.micronaut.websocket.annotation.OnMessage;
 import io.micronaut.websocket.annotation.ServerWebSocket;
 import io.seqera.tower.agent.exchange.AgentMessage;
@@ -27,7 +27,9 @@ import io.seqera.tower.agent.exchange.CommandResponse;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import reactor.core.publisher.Mono;
 
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -57,7 +59,7 @@ class CommandResponseSendTest {
     EmbeddedServer server;
 
     @Inject
-    RxWebSocketClient webSocketClient;
+    WebSocketClient webSocketClient;
 
     @Test
     void sendsResponseAbovePoolingThreshold() throws Exception {
@@ -65,10 +67,9 @@ class CommandResponseSendTest {
         Arrays.fill(result, (byte) 'x');
         Assertions.assertEquals("https", server.getScheme(), "the send path must run over TLS");
 
-        AgentClientSocket socket = webSocketClient
-                .connect(AgentClientSocket.class, HttpRequest.GET(server.getURI().resolve("/test/agent")))
-                .timeout(10, TimeUnit.SECONDS)
-                .blockingFirst();
+        AgentClientSocket socket = Mono.from(webSocketClient.connect(AgentClientSocket.class, HttpRequest.GET(server.getURI().resolve("/test/agent"))))
+                .timeout(Duration.ofSeconds(10))
+                .block();
         try {
             socket.sendAsync(new CommandResponse("large", result, 0)).get(30, TimeUnit.SECONDS);
 

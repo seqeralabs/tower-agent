@@ -6,7 +6,6 @@ micronautApplicationVersion = "5.0.2"
 shadowVersion = "9.6.1"
 
 [libraries]
-graalvmSvm = { group = "org.graalvm.nativeimage", name = "svm" }
 javaxAnnotation = { group = "javax.annotation", name = "javax.annotation-api" }
 javaxInject = { group = "javax.inject", name = "javax.inject", version = "1" }
 junitBom = { group = "org.junit", name = "junit-bom", version.ref = "junitVersion" }
@@ -18,9 +17,8 @@ micronautHttpValidation = { group = "io.micronaut", name = "micronaut-http-valid
 micronautInjectJava = { group = "io.micronaut", name = "micronaut-inject-java" }
 micronautJacksonDatabind = { group = "io.micronaut", name = "micronaut-jackson-databind" }
 micronautPicocli = { group = "io.micronaut.picocli", name = "micronaut-picocli" }
+micronautReactor = { group = "io.micronaut.reactor", name = "micronaut-reactor" }
 micronautRuntime = { group = "io.micronaut", name = "micronaut-runtime" }
-micronautRxjava2 = { group = "io.micronaut.rxjava2", name = "micronaut-rxjava2" }
-micronautRxjava2HttpClient = { group = "io.micronaut.rxjava2", name = "micronaut-rxjava2-http-client" }
 micronautValidation = { group = "io.micronaut.validation", name = "micronaut-validation" }
 nettyBuffer = { group = "io.netty", name = "netty-buffer" }
 picocli = { group = "info.picocli", name = "picocli" }

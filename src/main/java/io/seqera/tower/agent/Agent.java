@@ -21,9 +21,10 @@ import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.annotation.Value;
 import io.micronaut.http.HttpRequest;
 import io.micronaut.http.MutableHttpRequest;
-import io.micronaut.rxjava2.http.client.RxHttpClient;
-import io.micronaut.rxjava2.http.client.websockets.RxWebSocketClient;
+import io.micronaut.http.client.BlockingHttpClient;
+import io.micronaut.http.client.HttpClient;
 import io.micronaut.scheduling.TaskScheduler;
+import io.micronaut.websocket.WebSocketClient;
 import io.micronaut.websocket.exceptions.WebSocketClientException;
 import io.seqera.tower.agent.exceptions.RecoverableException;
 import io.seqera.tower.agent.exceptions.UnrecoverableException;
@@ -35,6 +36,7 @@ import io.seqera.tower.agent.model.ServiceInfoResponse;
 import io.seqera.tower.agent.utils.VersionProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import reactor.core.publisher.Mono;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
@@ -73,6 +75,7 @@ import java.util.concurrent.TimeoutException;
 )
 public class Agent implements Runnable {
     public static final int MAX_WEBSOCKET_PAYLOAD_SIZE = 10485760;
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
     private static final Logger logger = LoggerFactory.getLogger(Agent.class);
 
     @Value("${tower.agent.heartbeat:`45s`}")
@@ -145,10 +148,10 @@ public class Agent implements Runnable {
             }
 
             final MutableHttpRequest<?> req = HttpRequest.GET(uri).bearerAuth(token);
-            final RxWebSocketClient webSocketClient = ctx.getBean(RxWebSocketClient.class);
-            agentClient = webSocketClient.connect(AgentClientSocket.class, req)
-                    .timeout(5, TimeUnit.SECONDS)
-                    .blockingFirst();
+            final WebSocketClient webSocketClient = ctx.getBean(WebSocketClient.class);
+            agentClient = Mono.from(webSocketClient.connect(AgentClientSocket.class, req))
+                    .timeout(CONNECT_TIMEOUT)
+                    .block();
             agentClient.setCommandRequestCallback(this::execCommand);
             sendInfoMessage();
         } catch (URISyntaxException e) {
@@ -307,12 +310,12 @@ public class Agent implements Runnable {
      * compatible with this Agent.
      */
     private void checkTower() throws IOException {
-        final RxHttpClient httpClient = ctx.getBean(RxHttpClient.class);
+        final BlockingHttpClient httpClient = ctx.getBean(HttpClient.class).toBlocking();
         ServiceInfoResponse infoResponse = null;
         try {
             final URI uri = new URI(url + "/service-info");
             final MutableHttpRequest<?> req = HttpRequest.GET(uri).bearerAuth(token);
-            infoResponse = httpClient.retrieve(req, ServiceInfoResponse.class).blockingFirst();
+            infoResponse = httpClient.retrieve(req, ServiceInfoResponse.class);
         } catch (Exception e) {
             if (url.contains("/api")) {
                 throw new RecoverableException(String.format("Tower API endpoint '%s' it is not available", url));
@@ -332,7 +335,7 @@ public class Agent implements Runnable {
         try {
             final URI uri = new URI(url + "/user");
             final MutableHttpRequest<?> req = HttpRequest.GET(uri).bearerAuth(token);
-            httpClient.retrieve(req).blockingFirst();
+            httpClient.retrieve(req);
         } catch (Exception e) {
             throw new UnrecoverableException(String.format("Invalid TOWER_ACCESS_TOKEN, check that the given token has access at '%s'.", url));
         }

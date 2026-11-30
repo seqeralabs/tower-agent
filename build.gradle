@@ -24,10 +24,6 @@ repositories {
 }
 
 dependencies {
-    // Lift Jackson to the patched release (CVE-2026-54512, CVE-2026-54513).
-    // The Micronaut BOM otherwise resolves a vulnerable jackson-databind below the 2.21.4
-    // fix. Drop this once the Micronaut BOM ships jackson >= 2.21.4.
-    implementation(platform("com.fasterxml.jackson:jackson-bom:2.23.0"))
     annotationProcessor(libs.picocliCodegen)
     annotationProcessor(libs.micronautHttpValidation)
     annotationProcessor(libs.micronautInjectJava)
@@ -35,14 +31,12 @@ dependencies {
     implementation(libs.micronautHttpClient)
     implementation(libs.micronautRuntime)
     implementation(libs.micronautPicocli)
-    implementation(libs.micronautRxjava2)
-    implementation(libs.micronautRxjava2HttpClient)
+    implementation(libs.micronautReactor)
     implementation(libs.picocli)
     implementation(libs.javaxAnnotation)
     implementation(libs.javaxInject)
     runtimeOnly(libs.logbackClassic)
     runtimeOnly(libs.snakeyaml)
-    compileOnly(libs.graalvmSvm)
 
     implementation(libs.micronautValidation)
     implementation(libs.micronautJacksonDatabind)

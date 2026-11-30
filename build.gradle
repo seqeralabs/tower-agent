@@ -33,8 +33,6 @@ dependencies {
     implementation(libs.micronautPicocli)
     implementation(libs.micronautReactor)
     implementation(libs.picocli)
-    implementation(libs.javaxAnnotation)
-    implementation(libs.javaxInject)
     runtimeOnly(libs.logbackClassic)
     runtimeOnly(libs.snakeyaml)
 

@@ -6,8 +6,6 @@ micronautApplicationVersion = "5.0.2"
 shadowVersion = "9.6.1"
 
 [libraries]
-javaxAnnotation = { group = "javax.annotation", name = "javax.annotation-api" }
-javaxInject = { group = "javax.inject", name = "javax.inject", version = "1" }
 junitBom = { group = "org.junit", name = "junit-bom", version.ref = "junitVersion" }
 junitJupiter = { group = "org.junit.jupiter", name = "junit-jupiter" }
 logbackClassic = { group = "ch.qos.logback", name = "logback-classic" }

@@ -2,7 +2,7 @@
 graalvmNativeVersion = "0.11.5"
 junitVersion = "6.1.3"
 licenserVersion = "4.0.0"
-micronautApplicationVersion = "5.0.2"
+micronautApplicationVersion = "5.1.0"
 shadowVersion = "9.6.1"
 
 [libraries]
